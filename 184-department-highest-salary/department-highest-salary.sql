@@ -1,14 +1,14 @@
-SELECT 
-    d.name AS Department,
-    e.name AS Employee,
-    e.salary AS Salary
-FROM Employee e
-JOIN Department d
-    ON e.departmentId = d.id
-JOIN (
-    SELECT departmentId, MAX(salary) AS max_salary
-    FROM Employee
-    GROUP BY departmentId
-) m
-    ON e.departmentId = m.departmentId
-   AND e.salary = m.max_salary;
+# Write your MySQL query statement below
+Select Department, Employee, Salary
+From (
+    Select d.name As Department, e.name As Employee, e.salary As Salary,
+    DENSE_RANK() Over(
+        Partition By d.id
+        Order by e.salary Desc
+    )  rnk
+
+    From Employee e
+    Inner Join Department d
+    On e.departmentId = d.id
+) As temp
+where rnk = 1;
